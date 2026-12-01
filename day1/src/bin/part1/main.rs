@@ -3,41 +3,38 @@ use std::{collections::HashMap, fs};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let contents = fs::read_to_string("input.txt")?;
 
-    let input: Vec<i32> = contents
+    let input: Vec<i64> = contents
         .lines()
         .filter(|line| !line.trim().is_empty()) // Skip blank lines
-        .map(|line| line.trim().parse::<i32>())
-        .collect::<Result<_, _>>()?; // Stops and returns Err if any line isn't a valid i32
+        .map(|line| line.trim().parse::<i64>())
+        .collect::<Result<_, _>>()?; // Stops and returns Err if any line isn't a valid i64
     let result = execute(&input);
     println!("Result {}", result);
     Ok(())
 }
 
-fn execute(input: &[i32]) -> i32 {
-    let result = find_three_most_common(&input);
-    result[0].0 * result[1].0 * result[2].0
+fn execute(input: &[i64]) -> i64 {
+    let result = find_three_most_common(input);
+    result[0].1 * result[1].1 * result[2].1
 }
 
-fn find_three_most_common(input: &[i32]) -> [(i32, i32); 3] {
-    let mut result = [(0, 0), (0, 0), (0, 0)];
-
-    let mut map = HashMap::new();
+fn find_three_most_common(input: &[i64]) -> [(usize, i64); 3] {
+    let mut map: HashMap<i64, usize> = HashMap::new();
     for &i in input {
         *map.entry(i).or_insert(0) += 1;
     }
+    debug_assert!(map.len() >= 3, "Expected at least 3 distinct numbers");
 
-    for (&key, &value) in &map {
-        let candidate = (value, key);
+    let mut result = [(0, 0); 3];
+    for (&num, &count) in &map {
+        let candidate = (count, num);
 
-        if candidate > (result[0].1, result[0].0) {
-            result[2] = result[1];
-            result[1] = result[0];
-            result[0] = (key, value);
-        } else if candidate > (result[1].1, result[1].0) {
-            result[2] = result[1];
-            result[1] = (key, value);
-        } else if candidate > (result[2].1, result[2].0) {
-            result[2] = (key, value);
+        if candidate > result[0] {
+            result = [candidate, result[0], result[1]]
+        } else if candidate > result[1] {
+            result = [result[0], candidate, result[1]]
+        } else if candidate > result[2] {
+            result[2] = candidate;
         }
     }
 
