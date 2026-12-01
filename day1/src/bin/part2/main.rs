@@ -1,10 +1,6 @@
 use std::{collections::HashMap, fs};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // let input = [
-    //     57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76,
-    // ];
-
     let contents = fs::read_to_string("input.txt")?;
 
     let input: Vec<i32> = contents
@@ -13,12 +9,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map(|line| line.trim().parse::<i32>())
         .collect::<Result<_, _>>()?; // Stops and returns Err if any line isn't a valid i32
 
-    let result = find_three_values(&input);
-    println!("Result {}", result[0].0 * result[1].0 * result[2].0);
+    let result = execute(&input);
+    println!("Result {}", result);
     Ok(())
 }
 
-fn find_three_values(input: &[i32]) -> [(i32, i32); 3] {
+fn execute(input: &[i32]) -> i32 {
+    let result = find_three_least_common(&input);
+    result[0].0 * result[1].0 * result[2].0
+}
+
+fn find_three_least_common(input: &[i32]) -> [(i32, i32); 3] {
     let mut result = [
         (i32::MAX, i32::MAX),
         (i32::MAX, i32::MAX),
@@ -46,4 +47,18 @@ fn find_three_values(input: &[i32]) -> [(i32, i32); 3] {
     }
 
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_execute() {
+        let input = [
+            57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76,
+        ];
+
+        assert_eq!(execute(&input), 193050)
+    }
 }
