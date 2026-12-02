@@ -1,13 +1,13 @@
 use std::{collections::HashMap, fs};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let contents = fs::read_to_string("input.txt")?;
+    let contents = fs::read_to_string("day1/input.txt")?;
 
     let input: Vec<i64> = contents
         .lines()
-        .filter(|line| !line.trim().is_empty()) // Skip blank lines
+        .filter(|line| !line.trim().is_empty())
         .map(|line| line.trim().parse::<i64>())
-        .collect::<Result<_, _>>()?; // Stops and returns Err if any line isn't a valid i64
+        .collect::<Result<_, _>>()?;
     let result = execute(&input);
     println!("Result {}", result);
     Ok(())

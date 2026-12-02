@@ -2,25 +2,16 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"type": "cargo",
-			"command": "build",
+			"label": "rust: clippy + build + test",
+			"type": "shell",
+			"command": "cargo clippy; if ($?) { cargo build }; if ($?) { cargo test }",
 			"problemMatcher": [
 				"$rustc"
 			],
 			"group": {
 				"kind": "build",
 				"isDefault": true
-			},
-			"label": "rust: cargo build"
-		},
-		{
-			"type": "cargo",
-			"command": "clippy",
-			"problemMatcher": [
-				"$rustc"
-			],
-			"group": "build",
-			"label": "rust: cargo clippy"
+			}
 		}
 	]
 }
