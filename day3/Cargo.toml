@@ -3,6 +3,9 @@ name = "day3"
 version = "0.1.0"
 edition = "2024"
 
+[dependencies]
+aoc_utils = { path = "../aoc_utils" }
+
 [[bin]]
 name = "day3-part1"
 path = "src/bin/part1/main.rs"

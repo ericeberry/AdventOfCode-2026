@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "aoc_utils",
     "day1",
     "day2",
     "day3",
