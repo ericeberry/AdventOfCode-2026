@@ -39,7 +39,7 @@ mod tests {
         let inputs = [("roygbv", 11), ("vbgyor", 30), ("vvvvvv", 35)];
 
         for &i in &inputs {
-            assert_eq!(execute(i.0)?, i.1, "failed on input: {input}")
+            assert_eq!(execute(i.0)?, i.1, "failed on input: {:?}", i)
         }
 
         Ok(())

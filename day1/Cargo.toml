@@ -3,4 +3,10 @@ name = "day1"
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
+[[bin]]
+name = "day1-part1"
+path = "src/bin/part1/main.rs"
+
+[[bin]]
+name = "day1-part2"
+path = "src/bin/part2/main.rs"
