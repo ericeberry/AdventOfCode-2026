@@ -13,8 +13,8 @@ fn execute(input: &str) -> Result<usize, Box<dyn std::error::Error>> {
     let grid = Grid::new(input)?;
     let width = grid.width();
 
-    for r in 0..width.saturating_sub(1) {
-        for c in 0..width.saturating_sub(1) {
+    for r in 0..width - 1 {
+        for c in 0..width - 1 {
             if grid.get(r, c) != Some('#') {
                 continue;
             }

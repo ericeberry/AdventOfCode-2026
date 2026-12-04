@@ -12,12 +12,12 @@ fn execute(input: &str) -> Result<usize, Box<dyn std::error::Error>> {
     let mut result = 0;
     let grid = Grid::new(input)?;
     let width = grid.width();
-    for r in 0..width.saturating_sub(1) {
-        for c in 0..width.saturating_sub(1) {
+    for r in 0..width - 1 {
+        for c in 0..width - 1 {
             if grid.get(r, c) != Some('#') {
                 continue;
             }
-            for w in 1..width.saturating_sub(r).min(width.saturating_sub(c)) {
+            for w in 1..(width - r).min(width - c) {
                 if grid.get(r + w, c) == Some('#')
                     && grid.get(r, c + w) == Some('#')
                     && grid.get(r + w, c + w) == Some('#')
