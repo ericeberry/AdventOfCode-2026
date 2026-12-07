@@ -1,127 +1,52 @@
-use aoc_utils::Grid;
 use std::fs;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let contents = fs::read_to_string("day3/input.txt")?;
+    let contents = fs::read_to_string("day4/input.txt")?;
     let result = execute(contents.trim())?;
     println!("Result {}", result);
     Ok(())
 }
 
 fn execute(input: &str) -> Result<usize, Box<dyn std::error::Error>> {
-    let mut result = 0;
-    let grid = Grid::new(input)?;
-    let width = grid.width();
-
-    for r in 0..width.saturating_sub(1) {
-        for c in 0..width.saturating_sub(1) {
-            if grid.get(r, c) != Some('#') {
-                continue;
-            }
-
-            let max_dr = c.min(width - 1 - r);
-            for dr in 0..=max_dr {
-                let max_dc = (width - 1 - c).min(width - 1 - r - dr);
-                for dc in 1..=max_dc {
-                    if grid.get(r + dr, c + dc) == Some('#')
-                        && grid.get(r + dc, c - dr) == Some('#')
-                        && grid.get(r + dr + dc, c + dc - dr) == Some('#')
-                    {
-                        result += 1;
-                    }
+    let bytes: Vec<u8> = input.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
+    'pattern: for p in 1..=bytes.len() {
+        for r in 0..p {
+            let mut c = None;
+            for i in (r..bytes.len()).step_by(p) {
+                let v = bytes[i];
+                if v != b'?' && *c.get_or_insert(v) != v {
+                    continue 'pattern;
                 }
             }
         }
+
+        return Ok(p);
     }
 
-    Ok(result)
+    Ok(0)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    const TESTS: [(&str, usize); 8] = [
-        (
-            "\
-#...#
-.....
-.....
-.....
-#...#",
-            1,
-        ),
-        (
-            "\
-.#...
-....#
-.....
-#....
-...#.",
-            1,
-        ),
-        (
-            "\
-..#..
-.....
-#...#
-.....
-..#..",
-            1,
-        ),
-        (
-            "\
-....#..
-.......
-#......
-.......
-......#
-.......
-..#....",
-            1,
-        ),
-        (
-            "\
-#..#..#
-.......
-.......
-#..#..#
-.......
-.......
-#..#..#",
-            6,
-        ),
-        (
-            "\
-..#....
-....#..
-.#....#
-...#...
-#....#.
-..#....
-....#..",
-            6,
-        ),
-        (
-            "\
-#.###
-.##.#
-##.##
-.#.#.
-.##.#",
-            5,
-        ),
-        (
-            "\
-#######
-#######
-#######
-#######
-#######
-#######
-#######",
-            196,
-        ),
-    ];
+    const TESTS: [(&str, usize); 1] = [(
+        "\
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r",
+        16,
+    )];
 
     #[test]
     fn test_execute() -> Result<(), Box<dyn std::error::Error>> {

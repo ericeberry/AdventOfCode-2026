@@ -1,4 +1,3 @@
-use aoc_utils::Grid;
 use std::fs;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -10,21 +9,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn execute(input: &str) -> Result<usize, Box<dyn std::error::Error>> {
     let mut result = 0;
-    let grid = Grid::new(input)?;
-    let width = grid.width();
-    for r in 0..width.saturating_sub(1) {
-        for c in 0..width.saturating_sub(1) {
-            if grid.get(r, c) != Some('#') {
-                continue;
-            }
-            for w in 1..width.saturating_sub(r).min(width.saturating_sub(c)) {
-                if grid.get(r + w, c) == Some('#')
-                    && grid.get(r, c + w) == Some('#')
-                    && grid.get(r + w, c + w) == Some('#')
-                {
-                    result += 1
+
+    for line in input.lines() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+
+        let bytes = line.as_bytes();
+        'pattern: for p in 1..=bytes.len() {
+            for r in 0..p {
+                let mut c = None;
+                for i in (r..bytes.len()).step_by(p) {
+                    let v = bytes[i];
+                    if v != b'?' && *c.get_or_insert(v) != v {
+                        continue 'pattern;
+                    }
                 }
             }
+
+            result += p;
+            break;
         }
     }
 
@@ -34,16 +39,20 @@ fn execute(input: &str) -> Result<usize, Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    const TESTS: [(&str, usize); 1] = [(
-        "\
+    const TESTS: [(&str, usize); 3] = [
+        (
+            "\
 rgbrgbrgbr
 ?rv
 o??v???y
 ??bg?v??
 ??b?????
 ???",
-        16,
-    )];
+            16,
+        ),
+        ("rgb", 3),
+        ("a", 1),
+    ];
 
     #[test]
     fn test_execute() -> Result<(), Box<dyn std::error::Error>> {
