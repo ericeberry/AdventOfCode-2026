@@ -7,7 +7,7 @@ name = "aoc_utils"
 version = "0.1.0"
 
 [[package]]
-name = "day6"
+name = "day7"
 version = "0.1.0"
 dependencies = [
  "aoc_utils",
