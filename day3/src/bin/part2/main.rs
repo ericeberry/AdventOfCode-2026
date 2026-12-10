@@ -10,12 +10,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn execute(input: &str) -> Result<usize, Box<dyn std::error::Error>> {
     let mut result = 0;
-    let grid = Grid::new(input)?;
+    let grid: Grid<char> = Grid::try_from(input)?;
     let width = grid.width();
 
     for r in 0..width - 1 {
         for c in 0..width - 1 {
-            if grid.get(r, c) != Some('#') {
+            if grid[(r, c)] != '#' {
                 continue;
             }
 
@@ -23,9 +23,9 @@ fn execute(input: &str) -> Result<usize, Box<dyn std::error::Error>> {
             for dr in 0..=max_dr {
                 let max_dc = (width - 1 - c).min(width - 1 - r - dr);
                 for dc in 1..=max_dc {
-                    if grid.get(r + dr, c + dc) == Some('#')
-                        && grid.get(r + dc, c - dr) == Some('#')
-                        && grid.get(r + dr + dc, c + dc - dr) == Some('#')
+                    if grid[(r + dr, c + dc)] == '#'
+                        && grid[(r + dc, c - dr)] == '#'
+                        && grid[(r + dr + dc, c + dc - dr)] == '#'
                     {
                         result += 1;
                     }

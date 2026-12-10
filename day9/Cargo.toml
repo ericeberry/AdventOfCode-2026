@@ -1,0 +1,16 @@
+[package]
+name = "day9"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+aoc_utils = { path = "../aoc_utils" }
+
+[[bin]]
+name = "day9-part1"
+path = "src/bin/part1/main.rs"
+
+[[bin]]
+name = "day9-part2"
+path = "src/bin/part2/main.rs"
+

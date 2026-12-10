@@ -10,17 +10,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn execute(input: &str) -> Result<usize, Box<dyn std::error::Error>> {
     let mut result = 0;
-    let grid = Grid::new(input)?;
+    let grid: Grid<char> = Grid::try_from(input)?;
     let width = grid.width();
     for r in 0..width - 1 {
         for c in 0..width - 1 {
-            if grid.get(r, c) != Some('#') {
+            if grid[(r, c)] != '#' {
                 continue;
             }
             for w in 1..(width - r).min(width - c) {
-                if grid.get(r + w, c) == Some('#')
-                    && grid.get(r, c + w) == Some('#')
-                    && grid.get(r + w, c + w) == Some('#')
+                if grid[(r + w, c)] == '#' && grid[(r, c + w)] == '#' && grid[(r + w, c + w)] == '#'
                 {
                     result += 1
                 }
