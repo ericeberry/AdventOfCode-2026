@@ -1,5 +1,5 @@
+use aoc_utils::instructions::{Instruction, parse_line};
 use std::fs;
-use std::str::FromStr;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let contents = fs::read_to_string("day11/input.txt")?;
@@ -8,46 +8,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn eval_cond(acc: i64, op: &str, threshold: i64) -> Result<bool, Box<dyn std::error::Error>> {
-    match op {
-        "<" => Ok(acc < threshold),
-        ">" => Ok(acc > threshold),
-        _ => Err(format!("Unsupported comparison operator: {op}").into()),
-    }
-}
-
 fn execute(input: &str) -> Result<i64, Box<dyn std::error::Error>> {
-    let mut acc: i64 = 2026;
-    for line in input.lines() {
-        if line.trim().is_empty() {
-            continue;
-        }
-        let parts: Vec<&str> = line.split_whitespace().collect();
-        match parts.as_slice() {
-            ["acc", "=", "acc", "+", val] => {
-                acc += i64::from_str(val)?;
-            }
-            ["acc", "=", "acc", "+", val, "if", "acc", op, val2] => {
-                let val = i64::from_str(val)?;
-                let val2 = i64::from_str(val2)?;
-                if eval_cond(acc, op, val2)? {
-                    acc += val;
-                }
-            }
-            ["acc", "=", val, "-", "acc"] => {
-                acc = i64::from_str(val)? - acc;
-            }
-            ["acc", "=", val, "-", "acc", "if", "acc", op, val2] => {
-                let val = i64::from_str(val)?;
-                let val2 = i64::from_str(val2)?;
-                if eval_cond(acc, op, val2)? {
-                    acc = val - acc;
-                }
-            }
-            _ => return Err(format!("Unrecognized instruction: {line}").into()),
-        }
-    }
-    Ok(acc)
+    let instructions: Vec<Instruction> = input
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(parse_line)
+        .collect::<Result<_, _>>()?;
+
+    Ok(instructions.iter().fold(2026, |acc, instr| instr.step(acc)))
 }
 
 #[cfg(test)]
