@@ -101,3 +101,56 @@ impl<T> Grid<T> {
     }
 }
 
+impl<T> Grid<T> {
+    pub fn iter(&self) -> std::slice::Iter<'_, T> {
+        self.data.iter()
+    }
+
+    pub fn iter_mut(&mut self) -> std::slice::IterMut<'_, T> {
+        self.data.iter_mut()
+    }
+}
+
+impl<'a, T> IntoIterator for &'a Grid<T> {
+    type Item = &'a T;
+    type IntoIter = std::slice::Iter<'a, T>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.data.iter()
+    }
+}
+
+impl<T> IntoIterator for Grid<T> {
+    type Item = T;
+    type IntoIter = std::vec::IntoIter<T>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.data.into_iter()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Grid;
+
+    #[test]
+    fn iterates_over_grid_in_row_major_order() {
+        let grid: Grid<char> = Grid::try_from("abc\ndef").unwrap();
+
+        assert_eq!(
+            grid.iter().copied().collect::<Vec<_>>(),
+            "abcdef".chars().collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn mutable_iterator_updates_grid_in_row_major_order() {
+        let mut grid: Grid<char> = Grid::try_from("abc\ndef").unwrap();
+
+        for item in grid.iter_mut() {
+            *item = item.to_ascii_uppercase();
+        }
+
+        assert_eq!(grid.iter().copied().collect::<String>(), "ABCDEF");
+    }
+}
